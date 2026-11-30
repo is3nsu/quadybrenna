@@ -1,7 +1,7 @@
 export function initGalleryLightbox() {
-  const galleryImages = document.querySelectorAll('[data-gallery-image]');
+  const galleryItems = document.querySelectorAll('[data-gallery-item]');
 
-  if (!galleryImages.length) return;
+  if (!galleryItems.length) return;
 
   const lightbox = document.createElement('div');
   lightbox.className = 'fixed inset-0 z-[60] hidden items-center justify-center bg-black/90 p-4';
@@ -11,10 +11,10 @@ export function initGalleryLightbox() {
   lightbox.innerHTML = `
     <button
       type="button"
-      class="absolute right-4 top-4 rounded-full bg-zinc-900/80 p-3 text-white transition-colors hover:bg-brand hover:text-black"
+      class="absolute right-4 top-4 rounded-full bg-zinc-900/80 p-3 text-white transition-colors hover:bg-brand hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       aria-label="Zamknij powiększenie"
     >
-      <i data-lucide="x" class="h-6 w-6"></i>
+      <i data-lucide="x" class="h-6 w-6" aria-hidden="true"></i>
     </button>
     <img class="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl" alt="" />
   `;
@@ -23,15 +23,23 @@ export function initGalleryLightbox() {
 
   const closeButton = lightbox.querySelector('button');
   const lightboxImage = lightbox.querySelector('img');
+  let lastTrigger = null;
+
+  const isOpen = () => !lightbox.classList.contains('hidden');
 
   function closeLightbox() {
     lightbox.classList.add('hidden');
     lightbox.classList.remove('flex');
     document.body.classList.remove('overflow-hidden');
+    if (lastTrigger) lastTrigger.focus();
   }
 
-  function openLightbox(image) {
-    lightboxImage.src = image.src;
+  function openLightbox(trigger) {
+    const image = trigger.querySelector('img');
+    if (!image) return;
+
+    lastTrigger = trigger;
+    lightboxImage.src = image.currentSrc || image.src;
     lightboxImage.alt = image.alt;
     lightbox.classList.remove('hidden');
     lightbox.classList.add('flex');
@@ -39,8 +47,8 @@ export function initGalleryLightbox() {
     closeButton.focus();
   }
 
-  galleryImages.forEach((image) => {
-    image.addEventListener('click', () => openLightbox(image));
+  galleryItems.forEach((item) => {
+    item.addEventListener('click', () => openLightbox(item));
   });
 
   closeButton.addEventListener('click', closeLightbox);
@@ -48,8 +56,13 @@ export function initGalleryLightbox() {
     if (event.target === lightbox) closeLightbox();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+    if (!isOpen()) return;
+
+    if (event.key === 'Escape') {
       closeLightbox();
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      closeButton.focus();
     }
   });
 

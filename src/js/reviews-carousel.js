@@ -1,3 +1,11 @@
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+})[char]);
+
 export async function initReviewsCarousel() {
   const track = document.querySelector('#reviews-track');
   const container = document.querySelector('#reviews-carousel-container');
@@ -18,25 +26,25 @@ export async function initReviewsCarousel() {
   }
 
   const generateStars = (rating) => Array.from({ length: 5 }, (_, index) => `
-    <i data-lucide="star" class="w-4 h-4 ${index < rating ? 'text-amber-400 fill-amber-400' : 'text-zinc-700'}"></i>
+    <i data-lucide="star" class="w-4 h-4 ${index < rating ? 'text-amber-400 fill-amber-400' : 'text-zinc-700'}" aria-hidden="true"></i>
   `).join('');
 
   track.innerHTML = reviews.map((review) => `
     <div class="review-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between mb-4">
-          <div class="flex gap-1">${generateStars(review.rating)}</div>
-          <span class="text-xs text-zinc-500">${review.date}</span>
+          <div class="flex gap-1" role="img" aria-label="Ocena ${Number(review.rating)} na 5">${generateStars(review.rating)}</div>
+          <span class="text-xs text-zinc-500">${escapeHtml(review.date)}</span>
         </div>
-        <p class="text-zinc-300 text-sm leading-relaxed mb-6">"${review.text}"</p>
+        <p class="text-zinc-300 text-sm leading-relaxed mb-6">"${escapeHtml(review.text)}"</p>
       </div>
       <div class="flex items-center gap-3 pt-4 border-t border-zinc-800/60">
         <div class="w-10 h-10 rounded-full bg-brand/20 text-brand font-bold flex items-center justify-center text-sm">
-          ${review.avatar}
+          ${escapeHtml(review.avatar)}
         </div>
         <div>
-          <h4 class="text-white text-sm font-bold">${review.author}</h4>
-          <span class="text-xs text-zinc-500 flex items-center gap-1">${review.badge}</span>
+          <p class="text-white text-sm font-bold">${escapeHtml(review.author)}</p>
+          <span class="text-xs text-zinc-500 flex items-center gap-1">${escapeHtml(review.badge)}</span>
         </div>
       </div>
     </div>
@@ -48,6 +56,7 @@ export async function initReviewsCarousel() {
   let currentIndex = 0;
   let autoplayTimer;
   const autoplayInterval = 4000;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function getVisibleCardsCount() {
     if (window.innerWidth >= 1024) return 3;
@@ -59,7 +68,8 @@ export async function initReviewsCarousel() {
     const maxIndex = Math.max(0, cards.length - getVisibleCardsCount());
     currentIndex = Math.min(Math.max(currentIndex, 0), maxIndex);
     const cardWidth = cards[0].getBoundingClientRect().width;
-    track.style.transform = `translateX(-${(cardWidth + 24) * currentIndex}px)`;
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.style.transform = `translateX(-${(cardWidth + gap) * currentIndex}px)`;
     previousButton.style.opacity = currentIndex === 0 ? '0.5' : '1';
     nextButton.style.opacity = currentIndex >= maxIndex ? '0.5' : '1';
   }
@@ -76,6 +86,7 @@ export async function initReviewsCarousel() {
 
   function startAutoplay() {
     stopAutoplay();
+    if (prefersReducedMotion || document.hidden) return;
     autoplayTimer = setInterval(moveToNextSlide, autoplayInterval);
   }
 
@@ -98,6 +109,7 @@ export async function initReviewsCarousel() {
     container.addEventListener('touchend', startAutoplay);
   }
 
+  document.addEventListener('visibilitychange', startAutoplay);
   window.addEventListener('resize', updateCarousel);
   updateCarousel();
   startAutoplay();
