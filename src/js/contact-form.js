@@ -45,18 +45,23 @@ function setButtonLoading(button, isLoading, originalText = '') {
 }
 
 const statusStyles = {
-  success: ['border-brand-green/40', 'bg-brand-green/10', 'text-brand-green'],
-  error: ['border-red-500/40', 'bg-red-500/10', 'text-red-400'],
+  success: 'border-brand-green/40 bg-brand-green/10 text-brand-green',
+  error: 'border-red-500/40 bg-red-500/10 text-red-400',
 };
 
-function showStatus(element, message, type) {
-  if (!element) {
+function showStatus(container, message, type) {
+  if (!container) {
     if (message) alert(message);
     return;
   }
 
-  element.classList.remove(...statusStyles.success, ...statusStyles.error);
-  element.textContent = message;
-  element.classList.toggle('hidden', !message);
-  if (type) element.classList.add(...statusStyles[type]);
+  if (!message) {
+    container.replaceChildren();
+    return;
+  }
+
+  const messageElement = document.createElement('p');
+  messageElement.className = `rounded-xl border px-4 py-3 text-sm ${statusStyles[type]}`;
+  messageElement.textContent = message;
+  container.replaceChildren(messageElement);
 }
