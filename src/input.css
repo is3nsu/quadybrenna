@@ -16,7 +16,7 @@
 
 @layer components {
 	.site-header {
-		transition: transform 300ms ease, opacity 300ms ease;
+		transition: transform 300ms ease, opacity 300ms ease, visibility 300ms;
 	}
 
 	@media (max-width: 767px) {
@@ -24,6 +24,11 @@
 			pointer-events: none;
 			transform: translateY(-100%);
 			opacity: 0;
+			visibility: hidden;
+		}
+
+		.mobile-navigation:not(.is-open) {
+			visibility: hidden;
 		}
 
 		.mobile-navigation.is-open {
