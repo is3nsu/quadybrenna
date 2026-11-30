@@ -5,6 +5,9 @@ export function initGalleryCarousel() {
 
   if (!track || !previousButton || !nextButton) return;
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const scrollBehavior = () => (reducedMotion.matches ? 'auto' : 'smooth');
+
   function updateButtons() {
     const maxScroll = track.scrollWidth - track.clientWidth;
     previousButton.disabled = track.scrollLeft <= 1;
@@ -20,11 +23,11 @@ export function initGalleryCarousel() {
   }
 
   previousButton.addEventListener('click', () => {
-    track.scrollBy({ left: -getScrollDistance(), behavior: 'smooth' });
+    track.scrollBy({ left: -getScrollDistance(), behavior: scrollBehavior() });
   });
 
   nextButton.addEventListener('click', () => {
-    track.scrollBy({ left: getScrollDistance(), behavior: 'smooth' });
+    track.scrollBy({ left: getScrollDistance(), behavior: scrollBehavior() });
   });
 
   track.addEventListener('scroll', updateButtons, { passive: true });

@@ -19,7 +19,7 @@ export function initMobileNavigation() {
     mobileNavigation.classList.remove('is-open');
     toggleButton.setAttribute('aria-expanded', 'false');
     toggleButton.setAttribute('aria-label', 'Otwórz menu');
-    toggleButton.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>';
+    toggleButton.innerHTML = '<i data-lucide="menu" class="w-6 h-6" aria-hidden="true"></i>';
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -27,7 +27,7 @@ export function initMobileNavigation() {
     const isOpen = mobileNavigation.classList.toggle('is-open');
     toggleButton.setAttribute('aria-expanded', String(isOpen));
     toggleButton.setAttribute('aria-label', isOpen ? 'Zamknij menu' : 'Otwórz menu');
-    toggleButton.innerHTML = `<i data-lucide="${isOpen ? 'x' : 'menu'}" class="w-6 h-6"></i>`;
+    toggleButton.innerHTML = `<i data-lucide="${isOpen ? 'x' : 'menu'}" class="w-6 h-6" aria-hidden="true"></i>`;
     if (window.lucide) window.lucide.createIcons();
   });
 

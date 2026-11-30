@@ -6,11 +6,17 @@
 	html {
 		scroll-behavior: smooth;
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
 }
 
 @layer components {
 	.site-header {
-		transition: transform 300ms ease, opacity 300ms ease;
+		transition: transform 300ms ease, opacity 300ms ease, visibility 300ms;
 	}
 
 	@media (max-width: 767px) {
@@ -18,6 +24,11 @@
 			pointer-events: none;
 			transform: translateY(-100%);
 			opacity: 0;
+			visibility: hidden;
+		}
+
+		.mobile-navigation:not(.is-open) {
+			visibility: hidden;
 		}
 
 		.mobile-navigation.is-open {
@@ -26,17 +37,16 @@
 		}
 	}
 
-	.hero-video {
+	.hero-media {
 		object-fit: cover;
 		width: 100%;
-		height: 100vh;
+		height: 100%;
 		position: absolute;
-		top: 0;
-		left: 0;
+		inset: 0;
 		z-index: -1;
 	}
 
-	.scroll-reveal {
+	.js .scroll-reveal {
 		opacity: 0;
 		transform: translateY(40px);
 		transition:
@@ -44,8 +54,16 @@
 			transform 0.8s ease;
 	}
 
-	.scroll-reveal.revealed {
+	.js .scroll-reveal.revealed {
 		opacity: 1;
 		transform: translateY(0);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.js .scroll-reveal {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
 	}
 }
